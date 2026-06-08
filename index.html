@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Köstebek Vurma Arcade</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background-color: #121212;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(255, 0, 0, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(0, 0, 255, 0.05) 0%, transparent 50%);
+        }
+
+        .arcade-cabinet {
+            background: linear-gradient(180deg, #e53935, #b71c1c);
+            border: 10px solid #1a1a1a;
+            border-radius: 30px 30px 10px 10px;
+            width: 90%;
+            max-width: 800px;
+            padding: 30px;
+            box-shadow:
+                0 20px 50px rgba(0, 0, 0, 0.9),
+                inset 0 0 20px rgba(0, 0, 0, 0.5),
+                inset -5px -5px 15px rgba(0, 0, 0, 0.3),
+                inset 5px 5px 15px rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .marquee {
+            background: #000;
+            border: 6px solid #ffeb3b;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 20px #ffeb3b, inset 0 0 10px #ffeb3b;
+            text-align: center;
+            width: 90%;
+        }
+
+        .marquee h1 {
+            margin: 0;
+            color: #ffeb3b;
+            font-size: 32px;
+            text-shadow: 3px 3px 0 #d32f2f, 6px 6px 0 #000, 0 0 20px #ffeb3b;
+            letter-spacing: 3px;
+        }
+
+        .screen-bezel {
+            background-color: #2c2c2c;
+            padding: 20px;
+            border-radius: 20px;
+            width: 100%;
+            box-shadow: inset 0 0 20px #000;
+            box-sizing: border-box;
+        }
+
+        .screen-area {
+            background: linear-gradient(180deg, #4caf50 0%, #2e7d32 100%);
+            border: 5px solid #000;
+            border-radius: 10px;
+            width: 100%;
+            height: 450px;
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.8);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 32 32"><text y="28" font-size="28">🔨</text></svg>') 20 20, pointer;
+        }
+
+        /* Screen Glare */
+        .screen-area::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to bottom right, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0) 100%);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .score-board {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 18px;
+            color: #fff;
+            text-shadow: 2px 2px #000;
+            z-index: 5;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 15px;
+            border-radius: 5px;
+            border: 2px solid #fff;
+        }
+
+        .grid-container {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            align-items: center;
+            margin-top: 40px;
+            z-index: 5;
+        }
+
+        .row-top {
+            display: flex;
+            gap: 50px;
+        }
+
+        .row-bottom {
+            display: flex;
+            gap: 50px;
+        }
+
+        .hole {
+            width: 110px;
+            height: 110px;
+            background-color: #3e2723;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            box-shadow:
+                inset 0 15px 25px rgba(0, 0, 0, 0.9),
+                0 5px 10px rgba(0, 0, 0, 0.5),
+                0 -2px 5px rgba(255, 255, 255, 0.2);
+            border: 4px solid #5d4037;
+        }
+
+        .mole {
+            width: 80px;
+            height: 90px;
+            background-color: #5d4037;
+            border-radius: 40px 40px 0 0;
+            position: absolute;
+            bottom: -100px;
+            left: 15px;
+            transition: bottom 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .mole-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        .mole.up {
+            bottom: 5px;
+        }
+
+        .control-panel {
+            background: linear-gradient(180deg, #424242, #212121);
+            width: 100%;
+            padding: 30px 0;
+            margin-top: 30px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-top: 6px solid #616161;
+            box-shadow: inset 0 10px 20px rgba(0, 0, 0, 0.5), 0 10px 20px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        button {
+            padding: 20px;
+            font-size: 22px;
+            font-family: 'Press Start 2P', cursive;
+            cursor: pointer;
+            background: radial-gradient(circle at 30% 30%, #ff5252, #d32f2f);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            box-shadow:
+                0 12px 0 #8b0000,
+                0 20px 20px rgba(0, 0, 0, 0.6),
+                inset 0 5px 10px rgba(255, 255, 255, 0.4);
+            transition: all 0.1s;
+            text-transform: uppercase;
+            width: 140px;
+            height: 140px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            line-height: 1.4;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            outline: none;
+        }
+
+        button:active {
+            box-shadow:
+                0 2px 0 #8b0000,
+                0 5px 10px rgba(0, 0, 0, 0.6),
+                inset 0 5px 10px rgba(255, 255, 255, 0.2);
+            transform: translateY(10px);
+            background: radial-gradient(circle at 30% 30%, #ff1744, #b71c1c);
+        }
+
+        .coin-slot {
+            position: absolute;
+            right: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #111;
+            border: 4px solid #555;
+            border-radius: 5px;
+            width: 30px;
+            height: 70px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 0 10px #000;
+        }
+
+        .coin-slot::after {
+            content: '';
+            width: 4px;
+            height: 40px;
+            background: #ff3d00;
+            box-shadow: 0 0 5px #ff3d00, 0 0 10px #ff3d00;
+            border-radius: 2px;
+        }
+
+        .speaker-grills {
+            display: flex;
+            justify-content: space-between;
+            width: 90%;
+            margin-top: 25px;
+        }
+
+        .grill {
+            display: flex;
+            gap: 8px;
+        }
+
+        .grill span {
+            width: 6px;
+            height: 50px;
+            background-color: #111;
+            border-radius: 10px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.8), 0 1px 1px rgba(255, 255, 255, 0.2);
+        }
+
+        @media (max-width: 600px) {
+
+            .row-top,
+            .row-bottom {
+                gap: 20px;
+            }
+
+            .hole {
+                width: 80px;
+                height: 80px;
+            }
+
+            .mole {
+                width: 60px;
+                height: 70px;
+                left: 10px;
+            }
+
+            .marquee h1 {
+                font-size: 20px;
+            }
+
+            .screen-area {
+                height: 350px;
+            }
+
+            button {
+                width: 100px;
+                height: 100px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="arcade-cabinet">
+
+        <div class="marquee">
+            <h1>WHAC-A-MOLE</h1>
+        </div>
+
+        <div class="screen-bezel">
+            <div class="screen-area">
+                <div class="score-board">SCORE: <span id="score">0</span></div>
+
+                <div class="grid-container">
+                    <div class="row-top">
+                        <div class="hole">
+                            <div class="mole"><img src="C:\Users\user\OneDrive\Desktop\kostebek\images\zeynal.png"
+                                    alt="Mole 1" class="mole-img"></div>
+                        </div>
+                        <div class="hole">
+                            <div class="mole"><img src="C:\Users\user\OneDrive\Desktop\kostebek\images\kerim.png"
+                                    alt="Mole 2" class="mole-img"></div>
+                        </div>
+                        <div class="hole">
+                            <div class="mole"><img src="C:\Users\user\OneDrive\Desktop\kostebek\images\2.png"
+                                    alt="Mole 3" class="mole-img"></div>
+                        </div>
+                    </div>
+                    <div class="row-bottom">
+                        <div class="hole">
+                            <div class="mole"><img src="C:\Users\user\OneDrive\Desktop\kostebek\images\turqut.png"
+                                    alt="Mole 4" class="mole-img"></div>
+                        </div>
+                        <div class="hole">
+                            <div class="mole"><img src="C:\Users\user\OneDrive\Desktop\kostebek\images\1.png"
+                                    alt="Mole 5" class="mole-img"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <button onclick="startGame()">START</button>
+            <div class="coin-slot"></div>
+        </div>
+
+        <div class="speaker-grills">
+            <div class="grill">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="grill">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const holes = document.querySelectorAll('.hole');
+        const moles = document.querySelectorAll('.mole');
+        const scoreBoard = document.querySelector('#score');
+        let lastHole;
+        let timeUp = false;
+        let score = 0;
+
+        function randomTime(min, max) {
+            return Math.round(Math.random() * (max - min) + min);
+        }
+
+        function randomHole(holes) {
+            const idx = Math.floor(Math.random() * holes.length);
+            const hole = holes[idx];
+            if (hole === lastHole) {
+                return randomHole(holes);
+            }
+            lastHole = hole;
+            return hole;
+        }
+
+        function peep() {
+            const time = randomTime(400, 1000);
+            const hole = randomHole(holes);
+            const mole = hole.querySelector('.mole');
+
+            mole.classList.add('up');
+
+            setTimeout(() => {
+                mole.classList.remove('up');
+                if (!timeUp) peep();
+            }, time);
+        }
+
+        function startGame() {
+            scoreBoard.textContent = 0;
+            timeUp = false;
+            score = 0;
+            peep();
+            setTimeout(() => timeUp = true, 15000); // Oyun süresi 15 saniye
+        }
+
+        function whack(e) {
+            if (!e.isTrusted) return; // Hile koruması
+            score++;
+            this.classList.remove('up');
+            scoreBoard.textContent = score;
+
+            this.style.transform = "scale(0.9)";
+            setTimeout(() => {
+                this.style.transform = "scale(1)";
+            }, 100);
+        }
+
+        moles.forEach(mole => mole.addEventListener('click', whack));
+    </script>
+
+</body>
+
+</html>
